@@ -9,7 +9,7 @@ editLink: false
 
 ## vLLM을 붙여도 요청 경로는 그대로 추적한다
 
-챗봇 API가 질의 정리, 검색, 컨텍스트 조립과 인용 검증을 담당한다. 생성기는 OpenAI 호환 API 뒤에 두고, GPU 환경에서는 vLLM으로 연결하는 구성을 잡았다. 이번에 실행해 확인한 범위는 아래의 로컬 Python 실습까지다. EKS 구성에서 RAG API는 내부 Service를 통해 GPU Pod를 호출한다. 로컬 생성기를 교체할 때도 같은 질문과 색인을 사용하면 어느 단계에서 차이가 생겼는지 비교하기 쉽다. [vLLM 서빙 문서](https://docs.vllm.ai/en/stable/serving/openai_compatible_server/) · [AWS EKS 추론 워크로드](https://docs.aws.amazon.com/eks/latest/userguide/ml-realtime-inference.html)
+챗봇 API가 질의 정리, 검색, 컨텍스트 조립과 인용 검증을 담당한다. 생성기는 OpenAI 호환 API 뒤에 두고, GPU 환경에서는 vLLM으로 연결하는 구성을 잡았다. 이번에 실행해 확인한 범위는 [6주차 로컬 Python 실습](/ml-platform/study-week-06)까지다. EKS 구성에서 RAG API는 내부 Service를 통해 GPU Pod를 호출한다. 로컬 생성기를 교체할 때도 같은 질문과 색인을 사용하면 어느 단계에서 차이가 생겼는지 비교하기 쉽다. [vLLM 서빙 문서](https://docs.vllm.ai/en/stable/serving/openai_compatible_server/) · [AWS EKS 추론 워크로드](https://docs.aws.amazon.com/eks/latest/userguide/ml-realtime-inference.html)
 
 운영에서 응답이 느려지면 전체 p95와 함께 검색 시간, 생성 대기, 첫 토큰까지의 시간(TTFT), 토큰 생성 속도를 본다. 근거 검증이 끝날 때까지 응답을 버퍼링하는 구성이라면, **vLLM의 첫 토큰 시간과 사용자가 화면에서 답을 보기 시작하는 시간**을 따로 잰다.
 
@@ -26,6 +26,30 @@ vLLM에서 **prefill**은 입력 토큰을 처리해 생성에 필요한 상태�
 | 서버 생성 지표 유지, 사용자 첫 응답만 느림 | API 버퍼링 또는 전송 지연 | 사용자 측·API 측 타임스탬프 비교 |
 
 부하 테스트는 **동시성**과 **입력 길이**를 한 번에 바꾸지 않는다. 먼저 같은 요청 집합에서 동시성을 늘려 대기가 어디서 시작되는지 보고, 다음에는 동시성을 고정해 청크 수에 따른 검색 성능과 TTFT를 비교한다. 트래픽을 재현할 때는 짧은 질문과 긴 후속 질문을 함께 넣고, 전체 평균과 함께 p95 및 오류율을 본다.
+
+## 런타임 설정을 하나씩 바꾸는 방법
+
+| 설정 | 바뀌는 것 | 함께 볼 지표 |
+| --- | --- | --- |
+| `--max-model-len` | 한 요청의 입력과 출력이 공유하는 최대 컨텍스트 길이 | 입력 토큰 분포, 초과 요청, KV cache 사용량 |
+| `--max-num-seqs` | 한 스케줄러 반복에서 처리할 최대 시퀀스 수 | 대기 요청, p95 TTFT, 처리량 |
+| `--max-num-batched-tokens` | 한 스케줄러 반복의 최대 토큰 예산 | 긴 입력과 짧은 입력 각각의 TTFT·생성 간격 |
+| `--gpu-memory-utilization` | vLLM 인스턴스가 사용할 GPU 메모리 비율 | 기동 성공, KV cache 사용량, 메모리 오류 |
+
+아래는 실험용 시작 설정이다. 실제 값은 GPU 메모리, 모델 리비전, 지원 컨텍스트 길이와 요청 분포에 맞춰 조정한다. 서버 재현이 필요하면 컨테이너 이미지와 모델 리비전도 고정한다. [vLLM serve 옵션](https://docs.vllm.ai/en/stable/cli/serve/)
+
+~~~bash
+vllm serve Qwen/Qwen2.5-1.5B-Instruct \
+  --served-model-name runbook-llm \
+  --max-model-len 4096 \
+  --max-num-seqs 16 \
+  --max-num-batched-tokens 4096 \
+  --gpu-memory-utilization 0.85
+~~~
+
+예를 들어 최대 길이가 4,096이고 출력 상한이 512라면 모델 입력의 상한은 3,584토큰이다. 여기에는 시스템 메시지, 대화 이력, 질문, 근거와 채팅 템플릿이 모두 들어간다. 예산을 넘기면 검색 후보를 그대로 자르기 전에 중복을 제거하고 핵심 근거를 우선 배치한다. 가드레일의 인용 허용 목록은 실제 입력에 남은 문서에서 만든다.
+
+프롬프트 prefix가 안정적으로 반복되면 prefix caching으로 입력 처리에 필요한 일부 KV 블록을 재사용할 수 있다. 반복되는 지시문과 매번 달라지는 검색 근거의 배치를 구분해 효과를 관측한다. 프롬프트 변경과 입력 길이 변화가 동시에 생기면 먼저 요청 분포를 고정하고 비교한다. 모델 생성 성능과 별개로, 최종 출력 검증까지 포함한 사용자 응답 지연도 기록한다.
 
 ## EKS에서 검증할 순서
 
