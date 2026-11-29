@@ -63,6 +63,9 @@ export default defineConfig({
           { text: '23 · 재시도·멱등성 실험', link: '/ml-platform/week05-idempotency-lab' },
           { text: '24 · Worker 장애·복구 실험', link: '/ml-platform/week05-queue-recovery-lab' }
         ]},
+        { text: '6주차 · CH12~13 RAG와 프롬프트 운영', items: [
+          { text: '학습 정리 · CH12~13', link: '/ml-platform/study-week-06' }
+        ]},
         { text: '심화 · 운영과 평가', items: [
           { text: '운영 자동화', link: '/ml-platform/week-04' },
           { text: '리소스 관리', link: '/ml-platform/week-05' },
