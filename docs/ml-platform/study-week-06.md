@@ -51,4 +51,8 @@ CH13 프롬프트 버전, 회귀 평가, 복제본별 운영 반영 확인.
 ### [31 · RAG 권한과 가드레일](/ml-platform/week06-rag-guardrails)
 검색 권한, 입력·출력 검증, 테넌트 격리와 인용 검사 실습.
 
+
+### [32 · 어텐션과 트랜스포머 구조](/ml-platform/week06-transformer-attention)
+Q·K·V, causal mask와 디코더 블록부터 Prefill·Decode와 KV cache까지.
+
 29·30번 실습은 Python 표준 라이브러리로 실행한다. 첫 실습은 **검색 결과에 정답이 있어도 입력에서 빠질 수 있음**을 보여준다. 두 번째는 **같은 검색 결과에서도 프롬프트 버전에 따라 응답 검증 결과가 바뀜**을 재현한다. vLLM·EKS와 Langfuse 통합은 서빙 및 검증 설계로 다룬다.

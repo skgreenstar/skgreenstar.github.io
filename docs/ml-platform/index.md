@@ -144,3 +144,6 @@ CH13 프롬프트 버전, 회귀 평가, 복제본별 운영 반영 확인.
 
 ### [31 · RAG 권한과 가드레일](/ml-platform/week06-rag-guardrails)
 검색 권한, 입력·출력 검증, 테넌트 격리와 인용 검사 실습.
+
+### [32 · 어텐션과 트랜스포머 구조](/ml-platform/week06-transformer-attention)
+Q·K·V, causal mask와 디코더 블록부터 Prefill·Decode와 KV cache까지.

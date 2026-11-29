@@ -71,7 +71,8 @@ export default defineConfig({
           { text: '28 · 프롬프트 평가·승격', link: '/ml-platform/week06-prompt-release' },
           { text: '29 · 실습 · 검색 성공과 컨텍스트 실패', link: '/ml-platform/week06-context-lab' },
           { text: '30 · 실습 · 인용 검사와 롤백', link: '/ml-platform/week06-prompt-lab' },
-          { text: '31 · RAG 권한과 가드레일', link: '/ml-platform/week06-rag-guardrails' }
+          { text: '31 · RAG 권한과 가드레일', link: '/ml-platform/week06-rag-guardrails' },
+          { text: '32 · 어텐션과 트랜스포머 구조', link: '/ml-platform/week06-transformer-attention' }
         ]},
         { text: '심화 · 운영과 평가', items: [
           { text: '운영 자동화', link: '/ml-platform/week-04' },
