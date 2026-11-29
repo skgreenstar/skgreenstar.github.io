@@ -21,6 +21,40 @@ editLink: false
 
 권한이 있는 문서 집합 안에서 후보를 찾는다. 문서가 개정되었을 때는 운영 인덱스를 건별로 갱신하는 동안 신구 문서가 섞일 수 있다. 변경 범위가 크다면 후보 인덱스를 따로 만들고 동일 질문 세트로 검증한 뒤 조회 대상을 전환하면 비교와 복귀가 쉬워진다.
 
+## 청크 크기와 오버랩을 함께 비교한다
+
+장애 런북을 자를 때는 제목·목록·표를 먼저 보존하고, 긴 절만 토큰 수 기준으로 다시 나눈다. 임베딩 모델 입력 한도를 확인하고, 생성 모델의 토크나이저로 최종 컨텍스트 예산을 별도로 계산한다. 청크가 달라도 상위 제목과 환경 정보를 함께 넣으면 “어느 환경에서 적용되는 조치인지”가 유지된다.
+
+| 비교 조건 | 확인할 변화 |
+| --- | --- |
+| 절 단위, 오버랩 없음 | 짧고 독립적인 절에서 중복 후보가 줄어드는지 |
+| 400토큰, 40토큰 오버랩 | 경계에 걸친 조건·조치가 함께 검색되는지 |
+| 400토큰, 80토큰 오버랩 | 근거 포함률의 이득이 중복과 비용 증가를 감당할 만한지 |
+| 절 단위 검색 후 필요한 인접 청크만 확장 | 경계 복원과 컨텍스트 비용의 균형 |
+
+수치는 비교 실험의 시작값이다. 동일 평가셋에서 **Recall@k, 최종 입력의 정답 근거 포함률, 중복 청크 비율, 입력 토큰 수와 첫 토큰 지연**을 함께 본다. 겹치는 청크 여러 개가 상위 결과를 차지한다면 문서 리비전과 원문 범위로 중복을 제거한 다음 컨텍스트를 구성한다. 권한이 다른 절을 가로질러 오버랩을 만들거나 인접 청크를 붙이면 안 된다.
+
+## 검색에 쓰는 메타데이터와 재현에 쓰는 메타데이터
+
+~~~json
+{
+  "document_id": "gpu-runbook",
+  "revision": "rev3",
+  "chunk_id": "gpu-runbook@rev3#pending-02",
+  "section_path": ["GPU 운영", "Pod Pending"],
+  "source_locator": {"page": 4, "start_offset": 420, "end_offset": 980},
+  "tenant": "team-a",
+  "allowed_groups": ["ops"],
+  "state": "active",
+  "index_build": "runbooks-20261129-01",
+  "chunker_version": "section-v2"
+}
+~~~
+
+`tenant`, `allowed_groups`, `state`는 검색 필터용이고, `section_path`와 `source_locator`는 출처 위치와 중복 확인에 쓴다. 오프셋은 전처리 전후 어느 문서를 기준으로 잡았는지 명시한다. `index_build`와 `chunker_version`은 동일 문서에서 검색 결과가 바뀐 이유를 추적하는 데 필요하다. 배열 속성인 `allowed_groups`는 서버가 확인한 그룹 중 하나라도 일치하는지 검사한다. [Qdrant Payload Indexing](https://qdrant.tech/documentation/manage-data/payload/#payload-indexing)
+
+문서 권한과 답변 검증은 [RAG 권한과 가드레일](/ml-platform/week06-rag-guardrails)에서 이어서 다룬다.
+
 ## 검색 방식은 질문 유형으로 비교한다
 
 “`FailedScheduling`이 떴다”는 원문 토큰을 잡는 검색이 강한 질문이고, “GPU 파드가 계속 노드에 못 올라간다”는 같은 증상을 풀어 쓴 질문이다. 두 유형을 같은 평가 세트에 넣고 키워드·벡터 검색의 상위 결과를 따로 본다. Qdrant에서 두 경로를 합칠 경우 RRF는 서로 다른 점수 척도 대신 각 후보의 순위를 이용한다. [Qdrant Hybrid Queries](https://qdrant.tech/documentation/hybrid-queries/)
