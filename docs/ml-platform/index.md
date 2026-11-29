@@ -123,3 +123,21 @@ DB 저장 직후 장애·재시도를 실제 프로세스로 재현하고, 중�
 
 **[6주차 학습 정리 · RAG 챗봇에서 프롬프트 운영까지](/ml-platform/study-week-06)**  
 검색·생성·트레이싱을 연결하고, vLLM 서빙 설계와 프롬프트 승격·롤백을 실습합니다.
+
+### [25 · RAG 검색·색인](/ml-platform/week06-rag-retrieval)
+문서 리비전과 후보 색인, 키워드·벡터·관계 검색의 역할.
+
+### [26 · 응답 경로·트레이싱](/ml-platform/week06-rag-tracing)
+검색 후보, 모델 입력, 답변 인용을 한 요청에서 대조.
+
+### [27 · vLLM·EKS 서빙](/ml-platform/week06-vllm-serving)
+TTFT, 토큰 생성 시간, GPU 대기열을 이용한 병목 진단.
+
+### [28 · 프롬프트 평가·승격](/ml-platform/week06-prompt-release)
+CH13 프롬프트 버전, 회귀 평가, 복제본별 운영 반영 확인.
+
+### [29 · 실습 · 검색 성공과 컨텍스트 실패](/ml-platform/week06-context-lab)
+순위는 그대로 두고 입력 예산만 바꿔 근거 누락을 재현.
+
+### [30 · 실습 · 인용 검사와 롤백](/ml-platform/week06-prompt-lab)
+고정 응답 생성 대역으로 인용 실패, 답변 보류, 승격·롤백을 재현.
