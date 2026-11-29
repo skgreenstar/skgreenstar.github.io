@@ -64,7 +64,13 @@ export default defineConfig({
           { text: '24 · Worker 장애·복구 실험', link: '/ml-platform/week05-queue-recovery-lab' }
         ]},
         { text: '6주차 · CH12~13 RAG와 프롬프트 운영', items: [
-          { text: '학습 정리 · CH12~13', link: '/ml-platform/study-week-06' }
+          { text: '학습 정리 · CH12~13', link: '/ml-platform/study-week-06' },
+          { text: '25 · RAG 검색·색인', link: '/ml-platform/week06-rag-retrieval' },
+          { text: '26 · 응답 경로·트레이싱', link: '/ml-platform/week06-rag-tracing' },
+          { text: '27 · vLLM·EKS 서빙', link: '/ml-platform/week06-vllm-serving' },
+          { text: '28 · 프롬프트 평가·승격', link: '/ml-platform/week06-prompt-release' },
+          { text: '29 · 실습 · 검색 성공과 컨텍스트 실패', link: '/ml-platform/week06-context-lab' },
+          { text: '30 · 실습 · 인용 검사와 롤백', link: '/ml-platform/week06-prompt-lab' }
         ]},
         { text: '심화 · 운영과 평가', items: [
           { text: '운영 자동화', link: '/ml-platform/week-04' },
