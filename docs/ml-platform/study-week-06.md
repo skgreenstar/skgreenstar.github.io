@@ -1,5 +1,6 @@
 ---
 description: "RAG 서비스를 운영하며 배운 검색·생성 진단과 프롬프트 변경 검증을 CH12~13 실습으로 정리한다."
+editLink: false
 ---
 
 # 6주차 · RAG 챗봇에서 프롬프트 운영까지
@@ -25,7 +26,7 @@ description: "RAG 서비스를 운영하며 배운 검색·생성 진단과 프�
 
 ### vLLM을 붙여도 요청 경로는 그대로 추적한다
 
-챗봇 API가 질의 정리, 검색, 컨텍스트 조립과 인용 검증을 담당한다. 생성기는 OpenAI 호환 API 뒤에 두고, GPU 환경에서는 vLLM으로 연결하는 구성을 잡았다. EKS 구성에서 RAG API는 내부 Service를 통해 GPU Pod를 호출한다. 로컬 생성기를 교체할 때도 같은 질문과 색인을 사용하면 어느 단계에서 차이가 생겼는지 비교하기 쉽다. [vLLM 서빙 문서](https://docs.vllm.ai/en/stable/serving/openai_compatible_server/) · [AWS EKS 추론 워크로드](https://docs.aws.amazon.com/eks/latest/userguide/ml-realtime-inference.html)
+챗봇 API가 질의 정리, 검색, 컨텍스트 조립과 인용 검증을 담당한다. 생성기는 OpenAI 호환 API 뒤에 두고, GPU 환경에서는 vLLM으로 연결하는 구성을 잡았다. 이번에 실행해 확인한 범위는 아래의 로컬 Python 실습까지다. EKS 구성에서 RAG API는 내부 Service를 통해 GPU Pod를 호출한다. 로컬 생성기를 교체할 때도 같은 질문과 색인을 사용하면 어느 단계에서 차이가 생겼는지 비교하기 쉽다. [vLLM 서빙 문서](https://docs.vllm.ai/en/stable/serving/openai_compatible_server/) · [AWS EKS 추론 워크로드](https://docs.aws.amazon.com/eks/latest/userguide/ml-realtime-inference.html)
 
 운영에서 응답이 느려지면 전체 p95와 함께 검색 시간, 생성 대기, 첫 토큰까지의 시간(TTFT), 토큰 생성 속도를 본다. 근거 검증이 끝날 때까지 응답을 버퍼링하는 구성이라면, **vLLM의 첫 토큰 시간과 사용자가 화면에서 답을 보기 시작하는 시간**을 따로 잰다.
 
