@@ -26,6 +26,7 @@ description: AI Engineering, MLOps, LLMOps, RAG, AI Agent 기술 블로그
     <div class="heemin-section-heading"><div><h2>Selected projects</h2><p>공개 기술 기록과 프로젝트</p></div></div>
     <div class="heemin-cards">
       <a class="heemin-card" href="/ml-platform/"><small>STUDY ARCHIVE</small><h3>ML Platform Engineering ↗</h3><p>주차별 학습 아카이브. 플랫폼 설계, 모델 운영, GitOps와 관측 가능성.</p></a>
+      <a class="heemin-card" href="/diffusion/"><small>STUDY ARCHIVE</small><h3>Diffusion &amp; Large Vision Models ↗</h3><p>디퓨전과 거대 비전 모델. 생성 원리, U-Net, DiT와 멀티모달 아키텍처.</p></a>
       <a class="heemin-card" href="https://github.com/skgreenstar"><small>OPEN SOURCE / EXPERIMENTS</small><h3>GitHub Projects ↗</h3><p>공개 저장소에서 구현과 실험 기록을 확인할 수 있습니다.</p></a>
     </div>
   </section>
