@@ -16,10 +16,12 @@ export default defineConfig({
       { text: 'Home', link: '/' },
       { text: 'Writing', link: '/writing/' },
       { text: 'ML Platform', link: '/ml-platform/' },
+      { text: 'Diffusion & LVM', link: '/diffusion/' },
       { text: 'About', link: '/about' },
       { text: 'GitHub ↗', link: 'https://github.com/skgreenstar' }
     ],
     sidebar: {
+      '/diffusion/': [{ text: '디퓨전과 거대 비전 모델', items: [{ text: 'Overview', link: '/diffusion/' }, { text: 'CH 5 · Image Generation Architectures', link: '/diffusion/chapter-05' }] }],
       '/ml-platform/': [
         { text: 'ML Platform Engineering', items: [
           { text: 'Overview', link: '/ml-platform/' }
