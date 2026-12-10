@@ -86,6 +86,68 @@ Probability Flow ODE는 확률 항 없이 대응 SDE와 동일한 시간별 주�
 
 ![SDE와 PF-ODE](/diffusion/ch02-flow.svg)
 
+## 심화 이해 · Score Matching에서 SDE까지
+
+### Score는 확률 그 자체가 아니다
+
+Score는 특정 위치의 확률밀도가 얼마나 높은지를 나타내는 스칼라가 아니라, 그 위치에서 로그밀도를 증가시키는 방향과 크기를 나타내는 벡터이다. 산의 높이가 확률밀도라면 score는 현재 위치의 경사이다.
+
+$p(x)=f(x)/Z$이면 $\nabla_x\log p(x)=\nabla_x\log f(x)$이다. $Z$는 $x$에 대한 상수이기 때문에 사라진다. 이것이 정규화하기 어려운 분포에서 score를 배우는 중요한 동기이다.
+
+### 왜 DSM과 NCSN이 등장하는가?
+
+| 접근법 | 핵심 아이디어 | 어려움 또는 특징 |
+|---|---|---|
+| Explicit Score Matching | 실제 score와 모델 score의 차이 최소화 | 실제 데이터 score를 모름 |
+| Implicit Score Matching | 부분적분으로 실제 score 항 제거 | 고차원에서 미분 계산 부담 |
+| Sliced Score Matching | 무작위 방향에 투영해 계산 | 투영 기반 추정 |
+| Denoising Score Matching | 알고 있는 perturbation의 조건부 score 이용 | 직접 계산 가능한 학습 목표 |
+
+Gaussian noise를 추가하면 $\tilde x=x+\sigma\epsilon$이다. 조건부 score는 $(x-\tilde x)/\sigma^2=-\epsilon/\sigma$이다. 즉 원본 방향으로 향하는 벡터를 학습 정답으로 만들 수 있다. 조건부 score와 주변 score는 샘플마다 동일하지 않지만, 평균적인 MSE 최적해가 주변 score를 근사한다.
+
+NCSN은 작은 noise에서만 학습하는 대신 여러 $\sigma$에서 score를 학습한다. 큰 noise는 낮은 밀도 영역에서도 연결된 정보를 제공하고 작은 noise는 세밀한 구조를 표현한다.
+
+### DDPM과 Score Matching의 연결
+
+$
+x_t=\sqrt{\bar\alpha_t}x_0+\sqrt{1-\bar\alpha_t}\epsilon
+$
+
+$
+\nabla_{x_t}\log q(x_t|x_0)=-\frac{\epsilon}{\sqrt{1-\bar\alpha_t}}
+$
+
+같은 Gaussian perturbation에서는 noise와 조건부 score가 부호 및 스케일 변환으로 연결된다. 따라서 서로 완전히 별개의 이미지 생성 원리라기보다 관련된 예측 방식으로 이해해야 한다.
+
+### 연속시간 표현이 필요한 이유
+
+DDPM의 이산 단계를 아주 작은 시간 간격으로 생각하면 변화량을 미분방정식으로 표현할 수 있다.
+
+![SDE 변화의 두 성분](/diffusion/ch02-sde.svg)
+
+| 구성 | 직관 |
+|---|---|
+| $f(x,t)dt$ | 시간에 따른 규칙적인 이동 |
+| $g(t)dW$ | Brownian motion에서 오는 무작위 변화 |
+| VP SDE | 분산이 제한된 형태의 perturbation |
+| VE SDE | 분산이 증가하는 형태의 perturbation |
+
+Reverse SDE에는 score가 등장한다. 이는 시간 역방향으로 분포를 되돌리는 데 필요한 보정 방향이다. 단순히 Forward noise의 부호를 바꾸는 것이 아니다.
+
+### Langevin dynamics와 수치 해법
+
+Langevin 업데이트는 score에 따른 이동과 랜덤 변화로 이루어진다. NCSN에서는 높은 noise부터 낮은 noise 수준으로 진행한다. SDE의 연속 경로를 컴퓨터에서 계산할 때는 Euler–Maruyama 등의 이산 근사를 사용한다. 핵심은 모델이 score를 추정하고 수치 해법이 상태를 갱신한다는 역할 분리이다.
+
+### Probability Flow ODE는 왜 중요한가?
+
+![확률적 경로와 결정론적 경로](/diffusion/ch02-flow.svg)
+
+SDE에서 랜덤 항을 단순히 삭제하면 일반적으로 같은 분포가 유지되지 않는다. PF-ODE는 score 보정 계수를 조정하여 대응 SDE와 시간별 주변분포를 공유하도록 구성한다. 이론적 동일성은 정확한 score와 연속 적분을 전제로 한다. 실제 유한 스텝 계산에는 근사 오차가 생긴다.
+
+::: details 심화 Q. PF-ODE가 SDE와 같은 분포를 갖는다면 같은 이미지를 생성하는가?
+개별 샘플 경로가 같다는 뜻은 아니다. 시간별 전체 샘플의 주변분포가 같다는 뜻이다.
+:::
+
 ## 핵심 키워드 총정리
 
 | 개념 | 한 줄 정의 |
