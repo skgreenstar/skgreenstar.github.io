@@ -69,6 +69,12 @@ U-Net은 이름 그대로 U자 모양의 신경망입니다.
 
 ![U-Net 구조](/diffusion/unet.svg)
 
+#### 실제 U-Net 아키텍처
+
+![Ronneberger et al. 2015 U-Net architecture](https://lmb.informatik.uni-freiburg.de/people/ronneber/u-net/u-net-architecture.png)
+
+출처: [U-Net 공식 연구 페이지](https://lmb.informatik.uni-freiburg.de/people/ronneber/u-net/), Ronneberger et al. (2015). 원래 모델의 출력은 segmentation map이며, diffusion에서는 예측 목적에 맞게 수정한다. 파란색 feature map, 회색 skip connection, 빨간색 downsampling, 초록색 upsampling에 주목하자.
+
 작동 원리는 간단합니다.
 
 | 구성 요소 | 역할 | 쉽게 이해하면 |
@@ -100,6 +106,12 @@ U-Net은 이름 그대로 U자 모양의 신경망입니다.
 기존 U-Net은 CNN을 중심으로 이미지를 처리했지만, DiT는 이미지를 여러 개의 토큰으로 만들어 Transformer로 처리합니다.
 
 ![DiT의 토큰화와 Attention](/diffusion/dit.svg)
+
+#### 실제 DiT 아키텍처와 생성 결과
+
+[DiT 연구 프로젝트 — 원본 아키텍처와 이미지 갤러리](https://www.wpeebles.com/DiT) · [논문 Figure 3](https://arxiv.org/abs/2212.09748) · [공식 구현](https://github.com/facebookresearch/DiT)
+
+원 논문 그림에서는 latent patch 입력, 반복 DiT 블록, 출력 reshape와 조건 주입 방식의 비교를 확인할 수 있다.
 
 #### DiT에서 반드시 알아야 하는 5가지
 
@@ -177,6 +189,18 @@ $$
 Multimodal DiT에서는 이미지와 텍스트 사이에 Joint Attention을 적용하여 두 종류의 정보를 함께 처리할 수 있습니다.
 
 ![Cross-Attention vs. Joint Attention](/diffusion/attention.svg)
+
+#### 실제 MM-DiT 블록
+
+![Stable Diffusion 3 MM-DiT architecture](https://images.squarespace-cdn.com/content/v1/6213c340453c3f502425776e/2b5df5af-5b84-40d5-8fc0-c8618c22488c/simplemmdit2.png)
+
+출처: [Stability AI — Stable Diffusion 3 Research Paper](https://stability.ai/news-updates/stable-diffusion-3-research-paper). 텍스트와 이미지 각각의 modulation, linear, MLP 경로가 분리되지만 Q/K/V는 Joint Attention에서 함께 처리된다.
+
+#### 실제 이미지 생성 결과
+
+![Stable Diffusion 3 generated wizard and frog](https://images.squarespace-cdn.com/content/v1/6213c340453c3f502425776e/96d35c17-a76d-4f0d-a4ba-454955dbd87f/Blog%2BSD3%2B-%2BWizard%2Band%2BFrog.png)
+
+출처: 위 Stability AI 공식 연구 페이지. 텍스트 조건, 객체, 스타일 및 이미지 안의 글자가 어떻게 반영되는지 확인하자. 외부 원본 이미지를 참조하므로 출처 사이트에서 제공을 중단할 경우 링크로 확인한다.
 
 예를 들어 사용자가 **"빨간 모자를 쓴 곰인형이 파란 책을 읽고 있다"**라고 요청했다고 생각해 보세요.
 
