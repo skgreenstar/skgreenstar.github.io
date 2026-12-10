@@ -76,6 +76,84 @@ $$
 
 이 표기에서는 w=0이면 무조건 예측, w=1이면 조건부 예측이다. 강한 guidance는 프롬프트 반영을 높일 수 있지만 과도하면 품질과 다양성이 저하될 수 있다.
 
+## 심화 이해 · 공간, 표현, 조건을 구분하기
+
+### Pixel space와 Latent space
+
+픽셀은 이미지의 RGB 값 전체를 뜻한다. 가까운 픽셀 사이에는 상당한 중복이 있다. 큰 이미지를 픽셀 단위로 반복 생성하면 계산 부담이 높다.
+
+Semantic similarity는 전체 객체나 구조의 유사성, perceptual similarity는 시각적인 세부 질감 등을 비교하는 관점이다. 강의는 압축 표현이 구조적 의미를 잘 유지하기를 요구한다. 다만 모든 latent 방향에 인간이 해석할 수 있는 의미가 있다는 보장은 없다.
+
+### AE와 VAE의 차이
+
+![VAE의 입력·샘플링·복원](/diffusion/ch04-vae.svg)
+
+| 비교 | AE | VAE |
+|---|---|---|
+| Encoder 출력 | 고정된 latent 표현 | 조건부 잠재 분포의 파라미터 |
+| latent 생성 | 직접 표현 | 재파라미터화로 샘플링 |
+| 기본 목표 | 재구성 | 재구성 + 분포 정규화 |
+| Decoder | latent → pixel | latent → pixel |
+
+VAE에서 평균과 표준편차를 예측하고 noise를 사용해 latent를 얻는 이유는 확률적인 latent 분포와 학습 가능한 샘플링 표현을 만들기 위해서다. KL 정규화가 전체 aggregated latent를 완벽한 정규분포로 만든다는 뜻은 아니다.
+
+### 왜 VAE 복원 이미지가 흐릿할 수 있는가?
+
+픽셀 오차만 최소화하면 여러 가능한 세부 질감의 평균에 가까운 결과가 나올 수 있다. 강의의 refined VAE에서는 다음 목적을 결합한다.
+
+| 손실 | 비교하는 것 | 목적 |
+|---|---|---|
+| Pixel reconstruction | 원본과 복원 픽셀 | 기본 복원 |
+| Perceptual | 사전학습 모델의 feature | 지각적 유사성 |
+| Adversarial | 판별기의 신호 | 사실적인 질감 |
+| KL regularization | posterior와 prior | 잠재 공간 구조 |
+
+Encoder는 압축하면서 높은 주파수의 일부 정보를 잃을 수 있고 Decoder는 남은 표현에서 세밀한 질감을 복원한다. 복원된 모든 픽셀이 원본과 일치한다는 뜻은 아니다.
+
+### Latent Diffusion의 학습과 추론
+
+![Latent 기반 전체 시스템](/diffusion/ch04-ldm.svg)
+
+VAE 자체를 먼저 학습한 뒤, 일반적인 latent diffusion 학습에서는 고정된 encoder로 얻은 latent를 사용한다. 생성 모델의 학습 목표는 CH 1~3에서 배운 noise, score, velocity 중 해당 방식에 필요한 값이다.
+
+추론에서는 원본 이미지를 encoder에 넣지 않고 랜덤 latent를 샘플링한다. 예측 모델과 solver의 반복이 끝나면 decoder로 픽셀을 복원한다.
+
+### CLIP은 왜 필요한가?
+
+"책 읽는 곰인형"이라는 문장을 이미지에 직접 더할 수는 없다. 텍스트를 벡터로 바꾸고 이미지 표현과 의미 관계를 학습해야 한다.
+
+![CLIP 구조 및 정답 쌍](/diffusion/ch04-clip.svg)
+
+CLIP은 각각의 이미지와 텍스트를 encoder에 통과시켜 embedding을 얻고, 배치의 모든 쌍에 대한 유사도를 비교한다. 정답 대각선은 높이고 다른 쌍의 유사도는 낮추는 것이 핵심이다.
+
+강의의 표현 학습 관점에서 text encoder, image encoder, VAE는 역할이 다르다. CLIP은 이미지를 직접 그리지 않는다. 생성 모델의 conditioning 표현 또는 이미지–텍스트 의미 유사도에 활용될 수 있다.
+
+### Classifier Guidance에서 CFG로
+
+Bayes 관점에서 조건부 score는 무조건 score와 분류기의 조건 확률 기울기를 합한 것으로 표현된다.
+
+$
+\nabla_x\log p_t(x|c)=\nabla_x\log p_t(x)+\nabla_x\log p_t(c|x)
+$
+
+Classifier Guidance는 noisy sample의 클래스를 예측하는 별도 classifier가 필요하다. CFG는 하나의 모델을 조건부와 무조건부 상황 모두에서 학습한다. 학습 중 일정 비율로 조건을 제거하는 방식으로 무조건 예측을 학습할 수 있다.
+
+![CFG의 외삽](/diffusion/ch04-cfg.svg)
+
+예시: 동일한 현재 상태에서 무조건 예측 2, 조건부 예측 3이면 guidance scale 2에서 결과는 4이다. 이 숫자는 한 성분의 산술 예시이며 실제 예측은 tensor이다.
+
+| scale (이 문서의 표기) | 결과 |
+|---|---|
+| 0 | 무조건 예측 |
+| 1 | 조건부 예측 |
+| 1보다 큼 | 조건 차이를 외삽하여 강화 |
+
+논문마다 scale의 기호나 기준이 다를 수 있다. 강한 guidance가 항상 품질 향상을 보장하지 않고 다양성 감소나 왜곡이 발생할 수 있다. 일반적인 CFG는 두 예측이 필요하며 batch로 병렬 처리할 수 있다.
+
+::: details 심화 Q. VAE가 생성 모델인가, CLIP이 생성 모델인가?
+이 강의의 latent diffusion 시스템에서는 VAE는 압축·복원, CLIP 등의 encoder는 조건 표현, U-Net/DiT는 생성에 필요한 값을 예측하고 sampler/solver는 상태를 갱신한다. 서로 역할이 다르다.
+:::
+
 ## 핵심 키워드 총정리
 
 | 개념 | 한 줄 정의 |
