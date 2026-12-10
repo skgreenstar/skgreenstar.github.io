@@ -21,7 +21,7 @@ export default defineConfig({
       { text: 'GitHub ↗', link: 'https://github.com/skgreenstar' }
     ],
     sidebar: {
-      '/diffusion/': [{ text: '디퓨전과 거대 비전 모델', items: [{ text: 'Overview', link: '/diffusion/' }, { text: 'CH 5 · Image Generation Architectures', link: '/diffusion/chapter-05' }] }],
+      '/diffusion/': [{ text: '디퓨전과 거대 비전 모델', items: [{ text: 'Overview', link: '/diffusion/' }, { text: 'CH 1 · Diffusion · DDPM', link: '/diffusion/chapter-01' }, { text: 'CH 2 · Score Matching · SDE', link: '/diffusion/chapter-02' }, { text: 'CH 3 · Flow Matching · Rectified Flow', link: '/diffusion/chapter-03' }, { text: 'CH 4 · Latent Space · Guidance', link: '/diffusion/chapter-04' }, { text: 'CH 5 · Image Generation Architectures', link: '/diffusion/chapter-05' }] }],
       '/ml-platform/': [
         { text: 'ML Platform Engineering', items: [
           { text: 'Overview', link: '/ml-platform/' }
